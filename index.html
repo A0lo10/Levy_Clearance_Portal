@@ -180,7 +180,7 @@ async function cardImg(r){
  x.fillStyle='#000';x.textAlign='left';x.font='30px Arial,sans-serif';x.fillText('Card No: ',90,y);const cw=x.measureText('Card No: ').width;x.font='bold 30px Arial,sans-serif';x.fillText(r[4],90+cw,y);
  x.textAlign='right';x.font='28px Arial,sans-serif';x.fillText('Issued: '+r[5],W-90,y);y+=52;
  x.textAlign='center';x.fillStyle='#666';x.font='22px Arial,sans-serif';
- ['This card confirms that all payments for the January 2027 reopening','have been paid in full. It is void if altered.','SPONSOR: KDF (Kenya Defence Forces)'].forEach((t,k)=>x.fillText(t,W/2,y+k*30));
+ ['This card confirms that all payments for the Year 2026 have been made in full.','This card will be used as a gate pass on reopening date. It is void if altered.','SPONSOR: KDF (Kenya Defence Forces)'].forEach((t,k)=>x.fillText(t,W/2,y+k*30));
  const blob=await new Promise(f=>c.toBlob(f,'image/png'));
  return{file:new File([blob],'Clearance-Card-'+r[0]+'.png',{type:'image/png'}),url:URL.createObjectURL(blob)}}
 const fmtPh=p=>p?'+'+p.slice(0,3)+' '+p.slice(3,6)+' '+p.slice(6,9)+' '+p.slice(9):'';
