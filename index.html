@@ -200,7 +200,7 @@ function pledgeHTML(r,sig){const a=r[0],g=D.G[a],b=bal(a),y=status(a)=='mid',
 <p class="pl">Promised to pay by: <b>${esc(pd)}</b></p>${g[3]?`<p class="pl" style="font-size:11pt">Note: ${esc(g[3])}</p>`:''}
 <div class="ft"><span>Card No: <b>${esc(g[0])}</b></span><span>Issued: ${esc(g[1])}</span></div>
 <div class="sgn"><div class="sbox">${sig?`<img src="${sig}" alt="">`:''}</div><div class="sl">Parent / Guardian signature</div></div>
-<p class="nt">PROVISIONAL CARD – NOT A CLEARANCE. Issued by the school administration on the parent's pledge. The balance must be paid by the date above. Void if altered.</p></div></div>`}
+<p class="nt">PROVISIONAL CARD – NOT A CLEARANCE. Issued by the school administration on the parent's pledge.. Void if altered. SPONSOR: KDF</p></div></div>`}
 
 function waBtn(r,i){const a=r[0],ok=cleared(a),sent=D.W[a]&&ok;
  return`<button class="wa${sent?' done':''}" ${ok?'':'disabled'} title="${ok?(sent?'Card already sent – tap to send again':'Send the clearance card to the parent on WhatsApp'):'Available once the learner is fully paid'}" onclick="event.stopPropagation();waSend(${i})">${sent?'✓ Sent':'📲 Send card'}</button>`}
