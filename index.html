@@ -61,6 +61,17 @@ section,.pop{animation:pop .28s ease}@keyframes pop{from{opacity:0;transform:tra
 .wa{background:#128c4a;padding:3px 11px;font-size:12px;border-radius:10px;white-space:nowrap}.wa.done{background:#0b7a4b}.wa:disabled,.wa:disabled:hover{background:#9aa5ad;opacity:1;cursor:not-allowed}
 .shr{position:fixed;inset:0;z-index:60;background:#000a;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}.shr .box{max-width:420px;width:100%;margin:0}
 .stw{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}.stw .st{flex:1;margin:0;min-width:200px}.stw .wa{font-size:15px;padding:12px 18px;border-radius:10px}
+.cd .s small{display:block;font-size:15pt;letter-spacing:2px;margin-top:2mm}
+.cd .s.p{font-size:28pt}
+.cd .s.y{border-color:#d99a00;color:#5c3d00;background:#ffd84d}
+.cd .s.rd{border-color:#c4311f;color:#fff;background:#c4311f}
+.cd.y .in{border-color:#d99a00}.cd.rd .in{border-color:#c4311f}
+.cd.pc .in{padding:10mm 14mm 8mm}.cd.pc .lg{height:26mm;margin-bottom:3mm}.cd.pc h2{margin-bottom:6mm}
+.cd.pc table{font-size:14pt}.cd.pc td{padding:2.2mm 3mm}.cd.pc .s{margin:7mm 0 4mm;padding:4mm}
+.cd .pl{font-size:14pt;text-align:center;margin:0 0 4mm}
+.cd .sgn{margin-top:7mm;text-align:center}.cd .sbox{height:24mm;width:100mm;margin:0 auto;border-bottom:1.5px solid #000;display:flex;align-items:flex-end;justify-content:center}.cd .sbox img{max-height:23mm;max-width:100%}.cd .sl{font-size:11pt;margin-top:1mm}
+.cd.pc .nt{font-size:9pt;margin-top:5mm}
+#sg{display:block;width:100%;height:170px;background:#fff;border:2px dashed #8a96a3;border-radius:10px;touch-action:none;cursor:crosshair}
 #card{display:none}
 @page{size:A4;margin:0}
 .cd{position:relative;width:210mm;height:297mm;overflow:hidden;break-after:page;padding:10mm;background:#fff;color:#000}.cd:last-child{break-after:auto}
@@ -115,7 +126,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const kes=n=>'KSh '+Number(n).toLocaleString();
 function toast(m,t='ok'){const d=document.createElement('div');d.className='t '+t;d.innerHTML=(t=='ok'?'<b>✓</b>':'<b>✕</b>')+'<span>'+esc(m)+'</span>';$('toasts').appendChild(d);setTimeout(()=>d.remove(),3500)}
 async function api(a,d={}){const r=await fetch(API,{method:'POST',body:JSON.stringify({a,pin,...d})});const j=await r.json();if(j.err)throw new Error(j.err);return j}
-async function loadD(){const d=await api('load');d.R=d.R||{};d.W=d.W||{};return d}
+async function loadD(){const d=await api('load');d.R=d.R||{};d.W=d.W||{};d.G=d.G||{};return d}
 async function run(f){busy++;$('ov').classList.add('on');$('bar').hidden=false;try{await f()}catch(e){toast(e.message,'err')}finally{if(!--busy){$('ov').classList.remove('on');$('bar').hidden=true}}}
 function login(){run(async()=>{pin=$('pin').value.trim();D=await loadD();init()})}
 function init(){isA=D.user.role==='admin';$('login').hidden=true;$('app').hidden=false;$('who').textContent=D.user.name+(isA?'':' · '+D.user.grade+' '+D.user.stream);
@@ -129,7 +140,7 @@ const owed=a=>bal(a).reduce((x,y)=>x+Math.max(y,0),0);
 const status=a=>owed(a)<=0?'ok':(CATS.some(c=>D.p[a][IX[c]]>0)?'mid':'no');
 const cleared=a=>status(a)=='ok';
 const LBL={ok:'Cleared',mid:'Partial',no:'Due'};
-const badge=a=>{const s=status(a);return`<span class="b ${s}">${LBL[s]}${s=='ok'?'':' · '+kes(owed(a))}</span>`};
+const badge=a=>{const s=status(a);return`<span class="b ${s}">${LBL[s]}${s=='ok'?'':' · '+kes(owed(a))}</span>`+(D.G[a]&&s!='ok'?'<span class="b rq">Pledge</span>':'')};
 function filt(){const g=[...new Set(D.L.map(r=>r[2]))].sort();$('fg').innerHTML='<option value="">All grades</option>'+g.map(x=>`<option>${esc(x)}</option>`).join('');gch()}
 function gch(){const g=$('fg').value,s=new Set();D.L.forEach(r=>{if(!g||r[2]==g)s.add(r[3])});$('fs').innerHTML='<option value="">All streams</option>'+[...s].sort().map(x=>`<option>${esc(x)}</option>`).join('');find()}
 function find(){lim=100;const q=$('q').value.trim().toLowerCase(),g=$('fg').value,s=$('fs').value,t=$('fst').value;shown=[];
@@ -145,8 +156,8 @@ function show(i){cur=i;const r=D.L[i],a=r[0],b=bal(a),ok=cleared(a),sx=status(a)
  h+='<div class="stw">'+(ok?`<div class="st ok">✔ FULLY PAID – CLEARED by ${esc(r[6]||'—')}</div>`:`<div class="st ${sx}">${sx=='mid'?'PARTIALLY PAID':'NOT PAID'} · owes ${kes(owed(a))}</div>`)+waBtn(r,i)+'</div>';
  if(!ok)h+=`<div class="pay"><h3>Record payment</h3>`+CATS.map((c,k)=>b[k]>0?`<div class="lv"><div class="lt">${NAMES[c]}<em>balance ${kes(b[k])}</em></div><div class="ar"><div class="amt"><span>KSh</span><input id="p_${c}" type="number" inputmode="numeric" min="0" max="${b[k]}" placeholder="Amount"></div><input id="r_${c}" placeholder="Reference e.g. M-Pesa code" autocomplete="off"></div></div>`:'').join('')+
   `<label>Method<select id="pm"><option>Cash</option><option>Paybill</option><option>Bank</option></select></label><button class="bg save" onclick="pay()">💾 Save payment</button></div>`;
- if(isA)h+=`<div class="acts"><button class="bb" onclick="editL()">✏️ Edit</button>`+(ok?`<button class="bp" onclick="issue()">🖨 ${r[4]?'Reprint':'Print'} card</button>`:'')+`</div>`;
- $('det').innerHTML=h+'<div id="sub"></div></div>';if(isA)loadPays(a)}
+ if(isA)h+=`<div class="acts"><button class="bb" onclick="editL()">✏️ Edit</button>`+(ok?`<button class="bp" onclick="issue()">🖨 ${r[4]?'Reprint':'Print'} card</button>`:(D.G[a]?`<button class="bo" onclick="pledgePrint()">🖨 Reprint pledge card</button><button class="bb" onclick="pledgeForm()">✏️ Edit pledge</button>`:`<button class="bo" onclick="pledgeForm()">📝 Pledge card</button>`))+`</div>`;
+ $('det').innerHTML=h+'<div id="pgf"></div><div id="sub"></div></div>';if(isA)loadPays(a)}
 function pay(){const r=D.L[cur],b=bal(r[0]),items=[];
  for(const [k,c] of CATS.entries()){const e=$('p_'+c);if(e&&e.value){const v=+e.value;if(!(v>0))continue;if(v>b[k])return toast(NAMES[c]+': amount is more than the balance of '+b[k],'err');items.push([c,v,($('r_'+c).value||'').trim()])}}
  if(!items.length)return toast('Enter an amount to save','err');
@@ -155,6 +166,41 @@ function pay(){const r=D.L[cur],b=bal(r[0]),items=[];
   })}
 function issue(){const r=D.L[cur];if(r[4])return printHTML(cardHTML(r));
  run(async()=>{const c=await api('card',{adm:r[0]});r[4]=c.no;r[5]=c.date;show(cur);toast('Card '+c.no+' issued');printHTML(cardHTML(r))})}
+
+/* ---------- Pledge cards (admin only) ---------- */
+let SG={dirty:false};
+function sigInit(){const c=$('sg'),x=c.getContext('2d');x.lineWidth=3.5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#000';let d=false;SG.dirty=false;
+ const pt=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*c.width/b.width,(e.clientY-b.top)*c.height/b.height]};
+ c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);d=true;const[p,q]=pt(e);x.beginPath();x.moveTo(p,q);x.lineTo(p+.1,q+.1);x.stroke();x.beginPath();x.moveTo(p,q);SG.dirty=true};
+ c.onpointermove=e=>{if(!d)return;e.preventDefault();const[p,q]=pt(e);x.lineTo(p,q);x.stroke();x.beginPath();x.moveTo(p,q)};
+ c.onpointerup=c.onpointercancel=()=>{d=false}}
+function sigClear(){const c=$('sg');c.getContext('2d').clearRect(0,0,c.width,c.height);SG.dirty=false}
+function pledgeForm(){const r=D.L[cur],g=D.G[r[0]],s=status(r[0]);
+ $('pgf').innerHTML=`<div class="pay" style="max-width:none"><h3>Pledge card (special case)</h3><p class="mut" style="margin:0">The card will show ${s=='mid'?'🟡 YELLOW (partial payment)':'🔴 RED (no payment)'}.</p>
+ <label>Promised to pay by<input id="pg_d" type="date" value="${g?esc(g[2]):''}"></label>
+ <label>Note / approved by<input id="pg_n" placeholder="e.g. Agreed with Deputy, will pay after salary" value="${g?esc(g[3]):''}"></label>
+ <div class="lv"><div class="lt">Parent / Guardian signature<em>${g&&g[4]?'signature on file – sign again only to replace it':'sign inside the box with a finger or stylus'}</em></div><canvas id="sg" width="600" height="220"></canvas><div class="acts"><button type="button" class="g" onclick="sigClear()">Clear signature</button></div></div>
+ <button class="bo save" onclick="pledgeSave()">💾 Save &amp; print pledge card</button>${g?'<button class="r" onclick="pledgeVoid()">Revoke pledge card</button>':''}</div>`;
+ sigInit();$('pgf').scrollIntoView({behavior:'smooth'})}
+function pledgeSave(){const r=D.L[cur],a=r[0],g=D.G[a],d=$('pg_d').value,n=$('pg_n').value.trim();
+ if(!d)return toast('Pick the date the parent promised to pay by','err');
+ if(!SG.dirty&&!(g&&g[4]))return toast('Ask the parent to sign in the box','err');
+ const sig=SG.dirty?$('sg').toDataURL('image/png'):'';
+ run(async()=>{const x=await api('pledge',{adm:a,promise:d,note:n,sig});D.G[a]=[x.no,x.date,d,n,'1'];
+  const s=sig||(await api('pledge_sig',{adm:a})).sig;show(cur);toast('Pledge card '+x.no+' ready');printHTML(pledgeHTML(r,s))})}
+function pledgePrint(){const r=D.L[cur];run(async()=>{const x=await api('pledge_sig',{adm:r[0]});printHTML(pledgeHTML(r,x.sig))})}
+function pledgeVoid(){if(!confirm('Revoke this pledge card? It should no longer be accepted at the gate.'))return;const r=D.L[cur];
+ run(async()=>{await api('pledge_void',{adm:r[0]});delete D.G[r[0]];show(cur);toast('Pledge card revoked')})}
+function pledgeHTML(r,sig){const a=r[0],g=D.G[a],b=bal(a),y=status(a)=='mid',
+ pd=new Date(g[2]).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+ return`<div class="cd pc ${y?'y':'rd'}"><div class="wm">PLEDGE CARD</div><div class="in"><img class="lg" src="${LOGO}" onerror="this.style.display='none'"><h1>${SCHOOL}</h1><h2>JANUARY 2027 REOPENING · PROVISIONAL ACCESS CARD</h2><table>
+<tr><td>Learner</td><td>${esc(r[1])}</td></tr><tr><td>Admission No</td><td>${esc(a)}</td></tr><tr><td>Grade / Stream</td><td>${esc(r[2])} ${esc(r[3])}</td></tr>`+
+ CATS.map((k,j)=>`<tr><td>${NAMES[k]}</td><td>${b[j]<=0?'PAID ✔':(D.p[a][IX[k]]>0?'PART-PAID':'NOT PAID')}</td></tr>`).join('')+
+ `</table><div class="s p ${y?'y':'rd'}">${y?'PARTIAL PAYMENT':'NO PAYMENT'}<small>ENTRY ON PLEDGE</small></div>
+<p class="pl">Promised to pay by: <b>${esc(pd)}</b></p>${g[3]?`<p class="pl" style="font-size:11pt">Note: ${esc(g[3])}</p>`:''}
+<div class="ft"><span>Card No: <b>${esc(g[0])}</b></span><span>Issued: ${esc(g[1])}</span></div>
+<div class="sgn"><div class="sbox">${sig?`<img src="${sig}" alt="">`:''}</div><div class="sl">Parent / Guardian signature</div></div>
+<p class="nt">PROVISIONAL CARD – NOT A CLEARANCE. Issued by the school administration on the parent's pledge. The balance must be paid by the date above. Void if altered.</p></div></div>`}
 
 function waBtn(r,i){const a=r[0],ok=cleared(a),sent=D.W[a]&&ok;
  return`<button class="wa${sent?' done':''}" ${ok?'':'disabled'} title="${ok?(sent?'Card already sent – tap to send again':'Send the clearance card to the parent on WhatsApp'):'Available once the learner is fully paid'}" onclick="event.stopPropagation();waSend(${i})">${sent?'✓ Sent':'📲 Send card'}</button>`}
@@ -180,7 +226,7 @@ async function cardImg(r){
  x.fillStyle='#000';x.textAlign='left';x.font='30px Arial,sans-serif';x.fillText('Card No: ',90,y);const cw=x.measureText('Card No: ').width;x.font='bold 30px Arial,sans-serif';x.fillText(r[4],90+cw,y);
  x.textAlign='right';x.font='28px Arial,sans-serif';x.fillText('Issued: '+r[5],W-90,y);y+=52;
  x.textAlign='center';x.fillStyle='#666';x.font='22px Arial,sans-serif';
- ['This card is void if altered','SCHOOL SPONSOR: KDF (Kenya Defence Forces).'].forEach((t,k)=>x.fillText(t,W/2,y+k*30));
+ ['This card confirms that all levies for the January 2027 reopening','have been paid in full. It is void if altered.'].forEach((t,k)=>x.fillText(t,W/2,y+k*30));
  const blob=await new Promise(f=>c.toBlob(f,'image/png'));
  return{file:new File([blob],'Clearance-Card-'+r[0]+'.png',{type:'image/png'}),url:URL.createObjectURL(blob)}}
 const fmtPh=p=>p?'+'+p.slice(0,3)+' '+p.slice(3,6)+' '+p.slice(6,9)+' '+p.slice(9):'';
@@ -208,7 +254,7 @@ function markSent(i){const r=D.L[i];return run(async()=>{const x=await api('mark
 function cardHTML(r){return`<div class="cd"><div class="wm">${SCHOOL}</div><div class="in"><img class="lg" src="${LOGO}" onerror="this.style.display='none'"><h1>${SCHOOL}</h1><h2>JANUARY 2027 REOPENING · LEVY CLEARANCE CARD</h2><table>
 <tr><td>Learner</td><td>${esc(r[1])}</td></tr><tr><td>Admission No</td><td>${esc(r[0])}</td></tr><tr><td>Grade / Stream</td><td>${esc(r[2])} ${esc(r[3])}</td></tr>`+
  CATS.map(k=>`<tr><td>${NAMES[k]}</td><td>PAID ✔</td></tr>`).join('')+`</table><div class="s">CLEARED</div><div class="ft"><span>Card No: <b>${esc(r[4])}</b></span><span>Issued: ${esc(r[5])}</span></div>
-<p class="nt">This card is void if altered. It is valid only when printed by the school.</p></div></div>`}
+<p class="nt">This card is a gate pass for the January 2027 reopening. It is valid only when printed by the school and is void if altered.</p></div></div>`}
 function bulk(){const ids=shown.map(i=>D.L[i]).filter(r=>cleared(r[0]));if(!ids.length)return toast('No cleared learners in this list','err');
  if(!confirm('Print '+ids.length+' A4 cards for the learners in this list?'))return;
  run(async()=>{const need=ids.filter(r=>!r[4]);for(let i=0;i<need.length;i+=300){const part=need.slice(i,i+300),{res}=await api('cards',{adms:part.map(r=>r[0])});part.forEach(r=>{if(res[r[0]]){r[4]=res[r[0]][0];r[5]=res[r[0]][1]}})}
